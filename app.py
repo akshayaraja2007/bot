@@ -1,5 +1,4 @@
 import streamlit as st
-from llama_cpp import Llama
 from news.news_engine import get_today_news
 import requests
 
@@ -44,14 +43,20 @@ a { color: #1a73e8; }
 </style>
 """
 
-st.markdown(DARK_THEME if st.session_state.theme == "dark" else LIGHT_THEME,
-            unsafe_allow_html=True)
+st.markdown(
+    DARK_THEME if st.session_state.theme == "dark" else LIGHT_THEME,
+    unsafe_allow_html=True
+)
 
 # ================= HEADER =================
-st.markdown("<h1 style='text-align:center'>🗞️ NEWS PAPER</h1>",
-            unsafe_allow_html=True)
-st.markdown("<p style='text-align:center'>Fast • True • Live • Clean</p>",
-            unsafe_allow_html=True)
+st.markdown(
+    "<h1 style='text-align:center'>🗞️ NEWS PAPER</h1>",
+    unsafe_allow_html=True
+)
+st.markdown(
+    "<p style='text-align:center'>Fast • True • Live • Clean</p>",
+    unsafe_allow_html=True
+)
 
 # ================= SIDEBAR =================
 st.sidebar.subheader("🎨 Theme")
@@ -69,6 +74,7 @@ search = st.sidebar.text_input("🔍 Search Headlines")
 
 st.sidebar.markdown("---")
 st.sidebar.subheader("📖 Dictionary")
+
 word = st.sidebar.text_input("Enter a word")
 
 @st.cache_data
@@ -86,19 +92,7 @@ if word:
     else:
         st.sidebar.warning("Meaning not found")
 
-# ================= MODEL (LOAD ONCE) =================
-@st.cache_resource
-def load_model():
-    return Llama(
-        model_path="models/tinyllama.gguf",
-        n_ctx=512,
-        n_threads=4,
-        verbose=False
-    )
-
-llm = load_model()
-
-# ================= READ ALOUD =================
+# ================= READ ALOUD (BROWSER) =================
 def speak(text):
     js = f"""
     <script>
@@ -120,7 +114,10 @@ def load_news(cat):
 news_items = load_news(category)
 
 if search:
-    news_items = [n for n in news_items if search.lower() in n["title"].lower()]
+    news_items = [
+        n for n in news_items
+        if search.lower() in n["title"].lower()
+    ]
 
 # ================= DISPLAY =================
 if not news_items:
@@ -131,7 +128,9 @@ else:
             f"""
             <div class="card">
                 <h3>{item['title']}</h3>
-                <a href="{item['link']}" target="_blank">Read full article</a>
+                <a href="{item['link']}" target="_blank">
+                    Read full article
+                </a>
             </div>
             """,
             unsafe_allow_html=True
@@ -145,6 +144,6 @@ else:
 
         with col2:
             if st.button("🧠 Summarize", key=f"sum_{i}"):
-                prompt = f"Summarize this headline clearly:\n{item['title']}"
-                out = llm(prompt, max_tokens=80)
-                st.info(out["choices"][0]["text"].strip())
+                st.info(
+                    "AI summarization is available in the local version of NEWS PAPER."
+                )
